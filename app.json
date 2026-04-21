@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Pawsync",
+    "slug": "pawsync-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "pawsync",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/images/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f0ebe0"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pawsync.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#f0ebe0"
+      },
+      "package": "com.pawsync.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pawsync needs access to your photos to set a pet profile picture.",
+          "cameraPermission": "Pawsync needs camera access to take a pet profile picture."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "newArchEnabled": true
+  }
+}

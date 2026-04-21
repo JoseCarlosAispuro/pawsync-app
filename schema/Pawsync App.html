@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pawsync App</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #2a1a0e;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 30% 20%, #4a2e1a 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, #3d1e0c 0%, transparent 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      padding: 32px 16px;
+    }
+
+    /* scrollbar styling */
+    ::-webkit-scrollbar { width: 0px; }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      opacity: 0.5;
+      cursor: pointer;
+    }
+
+    /* Tweak panel */
+    #tweak-panel {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: rgba(250,247,242,0.97);
+      border: 1.5px solid #e0d8cc;
+      border-radius: 18px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      min-width: 220px;
+      display: none;
+      z-index: 9999;
+      font-family: 'DM Sans', sans-serif;
+    }
+    #tweak-panel.visible { display: block; }
+    .tweak-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9a8878; margin-bottom: 14px; }
+    .tweak-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+    .tweak-label { font-size: 13px; font-weight: 600; color: #3d2314; }
+    .tweak-select, .tweak-color {
+      font-size: 13px; font-family: 'DM Sans', sans-serif;
+      border: 1.5px solid #e0d8cc; border-radius: 8px;
+      background: #fff; color: #3d2314; cursor: pointer;
+      padding: 4px 8px;
+    }
+    .tweak-color { padding: 0; width: 32px; height: 28px; cursor: pointer; border-radius: 8px; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Tweaks panel -->
+  <div id="tweak-panel">
+    <div class="tweak-title">Tweaks</div>
+    <div class="tweak-row">
+      <span class="tweak-label">Accent color</span>
+      <input type="color" class="tweak-color" id="tweak-accent" value="#c4785a" />
+    </div>
+    <div class="tweak-row">
+      <span class="tweak-label">Start screen</span>
+      <select class="tweak-select" id="tweak-screen">
+        <option value="signin">Sign In</option>
+        <option value="dashboard">Dashboard</option>
+        <option value="profile">Profile</option>
+      </select>
+    </div>
+  </div>
+
+  <script type="text/babel" src="ios-frame.jsx"></script>
+  <script type="text/babel" src="pawsync-app.jsx"></script>
+
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "accentColor": "#c45a5a",
+      "startScreen": "signin"
+    }/*EDITMODE-END*/;
+
+    // Apply accent color globally
+    function applyAccent(color) {
+      document.documentElement.style.setProperty('--terra', color);
+      // patch C.terra at runtime
+      if (window.__accentPatch) window.__accentPatch(color);
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<PawsyncApp tweaks={TWEAK_DEFAULTS} key={TWEAK_DEFAULTS.startScreen} />);
+
+    // ── Tweaks wiring ──────────────────────────────────────
+    const panel = document.getElementById('tweak-panel');
+    const accentInput  = document.getElementById('tweak-accent');
+    const screenSelect = document.getElementById('tweak-screen');
+
+    accentInput.value  = TWEAK_DEFAULTS.accentColor;
+    screenSelect.value = TWEAK_DEFAULTS.startScreen;
+
+    window.addEventListener('message', e => {
+      if (e.data?.type === '__activate_edit_mode')   panel.classList.add('visible');
+      if (e.data?.type === '__deactivate_edit_mode') panel.classList.remove('visible');
+    });
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+    accentInput.addEventListener('input', () => {
+      const v = accentInput.value;
+      TWEAK_DEFAULTS.accentColor = v;
+      applyAccent(v);
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { accentColor: v } }, '*');
+    });
+
+    screenSelect.addEventListener('change', () => {
+      const v = screenSelect.value;
+      TWEAK_DEFAULTS.startScreen = v;
+      root.render(<PawsyncApp tweaks={{ ...TWEAK_DEFAULTS, startScreen: v }} key={v} />);
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { startScreen: v } }, '*');
+    });
+  </script>
+</body>
+</html>

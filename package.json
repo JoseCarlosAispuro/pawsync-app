@@ -1,0 +1,44 @@
+{
+  "name": "pawsync-app",
+  "main": "expo-router/entry",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@babel/runtime": "^7.29.2",
+    "@expo-google-fonts/dm-sans": "^0.2.3",
+    "@expo/vector-icons": "^14.0.2",
+    "@gorhom/bottom-sheet": "^5.1.4",
+    "@react-native-community/datetimepicker": "^9.1.0",
+    "@tanstack/react-query": "^5.51.21",
+    "axios": "^1.7.7",
+    "expo": "~52.0.28",
+    "expo-font": "~13.0.2",
+    "expo-image-picker": "~16.0.4",
+    "expo-linking": "~7.0.4",
+    "expo-router": "~4.0.17",
+    "expo-secure-store": "~14.0.0",
+    "expo-splash-screen": "~0.29.18",
+    "expo-status-bar": "~2.0.1",
+    "nativewind": "^4.0.1",
+    "react": "18.3.1",
+    "react-native": "0.76.5",
+    "react-native-gesture-handler": "~2.20.2",
+    "react-native-reanimated": "~3.16.1",
+    "react-native-safe-area-context": "4.12.0",
+    "react-native-screens": "~4.1.0",
+    "tailwindcss": "^3.4.0",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.24.0",
+    "@types/react": "~18.3.12",
+    "babel-preset-expo": "~12.0.12",
+    "typescript": "~5.3.3"
+  }
+}
